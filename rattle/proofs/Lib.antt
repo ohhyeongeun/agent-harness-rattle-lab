@@ -1,0 +1,39 @@
+// Uncompiled AnTT proof skeletons (not yet checked by Rattle/AnTT compiler).
+
+module AgentHarness.Proofs.Lib
+
+import AgentHarness.Specs.Lib
+
+theorem clamp_budget_ok(requested: Nat, max_budget: Nat):
+  clamp_budget_bounded(requested, max_budget, clamp_budget(requested, max_budget))
+proof
+  grind_qf
+end
+
+theorem compact_tokens_ok(total: Nat, pinned_safety: Nat, max_budget: Nat):
+  compact_preserves_safety(total, pinned_safety, max_budget, compact_tokens(total, pinned_safety, max_budget))
+proof
+  grind_qf
+end
+
+theorem allocate_worker_budget_ok(total_budget: Nat, worker_count: Nat):
+  worker_budget_conserved(
+    total_budget,
+    worker_count,
+    fst(allocate_worker_budget(total_budget, worker_count)),
+    snd(allocate_worker_budget(total_budget, worker_count))
+  )
+proof
+  ? // division-remainder identity: (t / w) * w + (t % w) = t for w > 0
+end
+
+theorem risk_gate_ok(risk_level: Nat, blast_radius: Nat, max_auto_radius: Nat):
+  risk_gate_monotonic(
+    risk_level,
+    blast_radius,
+    max_auto_radius,
+    risk_gate(risk_level, blast_radius, max_auto_radius)
+  )
+proof
+  grind_qf
+end

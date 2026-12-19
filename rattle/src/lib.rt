@@ -1,0 +1,65 @@
+// Uncompiled experimental stub following anthropics/rattle contract syntax.
+// See rattle/README.md for toolchain disclaimer.
+
+#[total]
+#[never_panics]
+pub fn clamp_budget(requested: u64, max_budget: u64) -> u64
+    ensures result <= max_budget,
+    ensures requested <= max_budget => result == requested,
+    ensures requested > max_budget => result == max_budget,
+{
+    if requested > max_budget {
+        max_budget
+    } else {
+        requested
+    }
+}
+
+#[total]
+#[never_panics]
+pub fn compact_tokens(total: u64, pinned_safety: u64, max_budget: u64) -> u64
+    requires pinned_safety <= max_budget,
+    ensures result <= max_budget,
+    ensures result >= pinned_safety,
+    ensures total <= max_budget && total >= pinned_safety => result == total,
+{
+    if total <= pinned_safety {
+        pinned_safety
+    } else if total > max_budget {
+        max_budget
+    } else {
+        total
+    }
+}
+
+#[total]
+#[never_panics]
+pub fn allocate_worker_budget(total_budget: u64, worker_count: u64) -> (u64, u64)
+    requires worker_count > 0,
+    ensures result.0 * worker_count + result.1 == total_budget,
+    ensures result.1 < worker_count,
+{
+    let per_worker = total_budget / worker_count;
+    let remainder = total_budget % worker_count;
+    (per_worker, remainder)
+}
+
+// Decision codes: 0 = ALLOW, 1 = CONFIRM, 2 = DENY
+#[total]
+#[never_panics]
+pub fn risk_gate(risk_level: u8, blast_radius: u64, max_auto_radius: u64) -> u8
+    requires risk_level <= 2,
+    ensures result <= 2,
+    ensures risk_level == 2 => result == 2,
+    ensures risk_level == 0 && blast_radius <= max_auto_radius => result == 0,
+    ensures risk_level == 1 && blast_radius <= max_auto_radius => result == 1,
+    ensures blast_radius > max_auto_radius && risk_level < 2 => result == 1,
+{
+    if risk_level == 2 {
+        2
+    } else if risk_level == 1 || blast_radius > max_auto_radius {
+        1
+    } else {
+        0
+    }
+}

@@ -1,0 +1,27 @@
+// Uncompiled AnTT specification stub for agent-harness-rattle-lab.
+// Mirrors rattle/src/lib.rt discrete invariants.
+
+module AgentHarness.Specs.Lib
+
+spec clamp_budget_bounded(requested: Nat, max_budget: Nat, out: Nat): Prop =
+  out <= max_budget
+  /\ (requested <= max_budget -> out = requested)
+  /\ (requested > max_budget -> out = max_budget)
+
+spec compact_preserves_safety(total: Nat, pinned_safety: Nat, max_budget: Nat, out: Nat): Prop =
+  pinned_safety <= max_budget ->
+    out <= max_budget
+    /\ out >= pinned_safety
+    /\ ((total <= max_budget /\ total >= pinned_safety) -> out = total)
+
+spec worker_budget_conserved(total_budget: Nat, worker_count: Nat, per_worker: Nat, remainder: Nat): Prop =
+  worker_count > 0 ->
+    per_worker * worker_count + remainder = total_budget
+    /\ remainder < worker_count
+
+spec risk_gate_monotonic(risk_level: Nat, blast_radius: Nat, max_auto_radius: Nat, decision: Nat): Prop =
+  risk_level <= 2 ->
+    decision <= 2
+    /\ (risk_level = 2 -> decision = 2)
+    /\ ((risk_level = 0 /\ blast_radius <= max_auto_radius) -> decision = 0)
+    /\ (blast_radius > max_auto_radius -> decision >= 1)
